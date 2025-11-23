@@ -1,0 +1,54 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  role      Role       @default(PUBLIC)
+  createdAt DateTime   @default(now())
+  quizzes   Quiz[]
+  questions Question[] // <-- Add this for the createdBy relation
+}
+
+model Question {
+  id            Int    @id @default(autoincrement())
+  questionText  String
+  options       Json
+  correctAnswer String
+  createdById   Int
+  createdBy     User   @relation(fields: [createdById], references: [id])
+  quizzes       Quiz[] // <-- Add this for the relation with Quiz
+}
+
+model Quiz {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  questionId Int
+  userAnswer String
+  isCorrect  Boolean
+  user       User     @relation(fields: [userId], references: [id])
+  question   Question @relation(fields: [questionId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  PUBLIC
+}
+
+model UserTestSession {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  questionId Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, questionId])
+}
+
